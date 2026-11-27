@@ -116,6 +116,26 @@ kagerou-sh04l-port/
 
 ## 快速开始
 
+### 0. 一键上传到 GitHub
+
+仓库已经 `git init` 并提交好（`main` 分支，2 个 commit），只需补一个 remote：
+
+```powershell
+cd windows-host
+powershell -NoProfile -ExecutionPolicy Bypass -File .\push.ps1 `
+  -Remote https://github.com/<你的账号>/kagerou-sh04l-port.git
+```
+
+或者手动：
+
+```bash
+git remote add origin https://github.com/<你的账号>/kagerou-sh04l-port.git
+git push -u origin main
+```
+
+> 入库体积约 **1.2 MB / 314 个文件**。`vmlinux`、`Image`、`808sh_kallsyms.txt`
+> 等大文件、以及 `.dsh-ssh/` 私钥都已被 `.gitignore` 排除。
+
 ### 1. 编译 exploit（Windows + zig）
 
 ```powershell
