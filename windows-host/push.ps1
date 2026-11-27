@@ -1,4 +1,4 @@
-# 一键上传到 GitHub
+﻿# 一键上传到 GitHub
 #
 #   方式 A（推荐，无需在本机留 token）：
 #     powershell -NoProfile -ExecutionPolicy Bypass -File .\push.ps1 `

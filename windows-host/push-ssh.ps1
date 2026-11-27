@@ -1,4 +1,4 @@
-# 用 deploy key 推送（一次性脚本）
+﻿# 用 deploy key 推送（一次性脚本）
 #
 # 前提：
 #   1) 已在 GitHub 仓库 Settings → Deploy keys 里添加 .secrets\deploy_key.pub

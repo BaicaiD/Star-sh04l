@@ -1,4 +1,4 @@
-# Run a command on the Linux build box over SSH using the workspace key.
+﻿# Run a command on the Linux build box over SSH using the workspace key.
 #
 #   .\ssh-remote.ps1 "uname -a"
 #   .\ssh-remote.ps1 -Target user@host -Port 2222 "nproc"

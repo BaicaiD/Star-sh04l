@@ -1,4 +1,4 @@
-# 兼容入口：等价于 build.ps1 -Tree b-tree
+﻿# 兼容入口：等价于 build.ps1 -Tree b-tree
 #
 #   powershell -NoProfile -ExecutionPolicy Bypass -File .\buildB.ps1
 #   powershell -NoProfile -ExecutionPolicy Bypass -File .\buildB.ps1 -Target sh04l

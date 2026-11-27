@@ -1,4 +1,4 @@
-# Run a local shell script on the Linux build box over SSH.
+﻿# Run a local shell script on the Linux build box over SSH.
 #
 #   powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\remote.ps1 .\tasks\foo.sh
 #   powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\remote.ps1 -Port 2222 .\tasks\foo.sh
