@@ -1,0 +1,31 @@
+#!/bin/sh
+# PID 1 inside the QEMU initramfs (non-interactive, auto-runs a test).
+#   cmdline contains "probe" -> run st_probe (stack-depth measurement)
+#   otherwise               -> run pi_demo  (real PI chain)
+
+/bin/busybox --install -s /bin 2>/dev/null
+mount -t proc     none /proc
+mount -t sysfs    none /sys
+mount -t devtmpfs none /dev 2>/dev/null
+
+echo
+echo "======================================"
+echo " initramfs up: $(uname -r)"
+echo "======================================"
+
+if grep -q cprobe /proc/cmdline; then
+	/c_probe &
+	echo "c_probe started"
+elif grep -q xprobe /proc/cmdline; then
+	/x_probe &
+	echo "x_probe started"
+elif grep -q probe /proc/cmdline; then
+	/st_probe &
+	echo "st_probe started"
+else
+	/pi_demo &
+	echo "pi_demo started (chain fires ~0.7s later)"
+fi
+echo
+
+while true; do sleep 3600; done

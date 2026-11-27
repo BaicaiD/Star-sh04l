@@ -1,0 +1,48 @@
+# ---- 大文件 / 可复现产物（不入库）----
+build-out/
+out/
+obj/
+build/
+*.o
+*.so
+*.a
+*.ko
+ghostlock-*
+ghostlockB-*
+Image
+Image.gz
+vmlinux
+System.map
+*.config
+808sh_kallsyms.txt
+808sh_kernel.bin
+808sh_config.txt
+kallsyms*.txt
+*.tar.gz
+*.zip
+
+# ---- 敏感信息 ----
+.dsh-ssh/
+*.pem
+*.key
+id_rsa*
+known_hosts
+target.txt
+*.pk8
+*.x509.pem
+adb_serial.txt
+
+# ---- 编辑器 / 系统 ----
+.vs/
+.vscode/
+.idea/
+Thumbs.db
+desktop.ini
+*.swp
+*~
+
+# ---- 临时 ----
+*.log
+*.tmp
+*.bak.damaged
+~$*
