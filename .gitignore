@@ -46,3 +46,8 @@ desktop.ini
 *.tmp
 *.bak.damaged
 ~$*
+
+# ---- 本地令牌（绝不入库）----
+.secrets/
+gh_token.txt
+
