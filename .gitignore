@@ -22,6 +22,8 @@ kallsyms*.txt
 *.zip
 
 # ---- 敏感信息 ----
+.secrets/
+gh_token.txt
 .dsh-ssh/
 *.pem
 *.key
@@ -46,8 +48,3 @@ desktop.ini
 *.tmp
 *.bak.damaged
 ~$*
-
-# ---- 本地令牌（绝不入库）----
-.secrets/
-gh_token.txt
-
