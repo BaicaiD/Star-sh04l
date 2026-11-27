@@ -62,7 +62,7 @@ sendmsg : SyS_sendmsg 0x90 → ___sys_sendmsg 0x190（直接调用）
           ctl      = sp+0x10  → T-0x350   ← 已用反汇编核对
           iovstack = sp+0x38  → T-0x328
           address  = sp+0xb8  → T-0x2a8
-pselect6: stack_fds = T-0x350
+pselect6: stack_fds = T-0x190   ← 勘误：早期写的 T-0x350 是错的，详见 03-pselect-cannot-reach-waiter.md
 ppoll   : stack_pps = T-0x570
 ```
 

@@ -132,7 +132,14 @@ el0_svc 入口帧 = 0x140    （异常向量里全是 sub sp,sp,#0x140）
 | `sendmsg` | SyS 0x90 → ___sys 0x190 | `ctl` = sp+0x10 | **T-0x350** |
 | | | `iovstack` = sp+0x38 | T-0x328 |
 | | | `address` = sp+0xb8 | **T-0x2a8** |
-| `pselect6` | SyS 0xa0 → core_sys_select 0x1c0 | `stack_fds` = sp+0x50 | T-0x350 |
+| `pselect6` | SyS 0xa0 → core_sys_select 0x1c0 | `stack_fds` = sp+0x50 | **T-0x190** ⚠ |
+
+> ⚠ **勘误**：上表 `pselect6` 一行原写作 `T-0x350`，是错的（`T-0x350` 是 `sendmsg` 的 `ctl` 落点）。
+> 设备内核反汇编为 `sys_pselect6` 帧 `0xa0`、`core_sys_select` `add x21,sp,#0x50`，
+> 正确值 `stack_fds = T-0x190`、`fds.ex = T-0x140`。
+> **后果：pselect 载体够不到 `T-0x2a0` 的 `waiter->task`，A 树路线不可行。**
+> 完整推导见 [03-pselect-cannot-reach-waiter.md](03-pselect-cannot-reach-waiter.md)。
+
 | `ppoll` | SyS 0x90 → do_sys_poll 0x400 | `stack_pps` | T-0x570 |
 | `writev` | SyS 0x10 → do_writev 0x50 → vfs_writev 0xf0 | `iovstack` | ≈T-0x250 |
 | `adjtimex` | 单帧 0x120 | `timex` | T-0x258 |
@@ -334,6 +341,55 @@ GDB    ~/kbuild/tools/gdbm/usr/bin/gdb-multiarch  (需 LD_LIBRARY_PATH)
 | `pi_blocked_on` | `0x8e8` | `0x740` |
 
 跨平台对照时必须换算，**不能直接套用寄存器语义**（QEMU 版链用 `x27` 存 `waiter->lock`，设备版用 `x24` 存 `next_lock`）。
+
+---
+
+## 13. 追加（2026-11-27）：A 树稳定性基线、失败形态与判据
+
+### 13.1 `SKIP_CHAIN=1` 是干净的基线（3/3）
+
+`SKIP_CHAIN=1` 时 `punch_consume_go` 恒为 0，链完全不执行。连跑三次，全部干净：
+
+```
+pselect returned attempt=1 ret=0 errno=0 calls=0 success=0 delay=50000
+pselect route done calls=0 success=0 step=33 errno=0
+route: route_done reached, calls=0 success=0
+pipe-physrw-summary pid=… done=0 root=0 kaslr=1
+```
+
+设备全程存活（`up` 持续增长，load ~0.3–0.4，SELinux 仍 Enforcing）。
+`cfi_last_step=33` 是正常出口。
+
+→ **KASLR 泄漏、KernelSnitch 拿页、pselect 路由、三线程编排，全部稳定。**
+唯一会出事的就是链执行。
+
+### 13.2 失败形态是**活锁**，不是 oops
+
+放开链之后，日志停在 `consumer: before sched_setattr` 之后再无输出，
+且 `pselect` 也不返回（主线程 5 s 后也不再打点）→ 整机卷死。
+约 **25–35 s 后**看门狗 panic → 自动重启（约 20–40 s 回来，不需要长按电源键）。
+
+三次独立运行延迟一致。**这决定了判据只能是重启延迟，不能是"崩没崩"。**
+
+| 观测 | 含义 |
+|---|---|
+| `< 2 s` 立刻 panic | 内核真的解引用了我们布置的指针 → 链走到了 |
+| `~25–35 s` 看门狗重启 | 自旋/活锁 → 没走到，或卡在别处 |
+
+### 13.3 运行期旋钮（`util.c: prepare_skb_payload`）
+
+| 变量 | 作用 | 实测效果 |
+|---|---|---|
+| `SKIP_CHAIN=1` | 不触发 consumer | ✅ 3/3 稳定 |
+| `GL_DELTA=<n>` | 覆盖 `SKB_DATA_DELTA` | `0` 与 `-e80` 表现相同 → 说明载荷落点不是本轮的瓶颈 |
+| `GL_OWNER0=1` | `fake_lock->owner = 0` | ❌ **完全无效** |
+| `GL_W0PRIO=<n>` | 覆盖 fake waiter prio | 未单独测 |
+| `GLIDE_LOCK_BUSY=1` | `fake_lock->wait_lock = 1` | ❌ **完全无效** |
+| `GL_LOCKBAD=1` | `fake_lock = 0xdead000000000000` | ❌ **没有立刻 panic** |
+
+后三条"无效"合起来只指向一个结论：**内核根本没有读我们布置的这些字段**，
+也就是 fd_set 的值没有落到 `waiter->lock` —— 与第 4 节 pselect 的勘误互相印证。
+
 
 ---
 
