@@ -1,6 +1,6 @@
 <div align="center">
 
-# 🤖 kagerou-sh04l-port
+# 🤖 Star-sh04l-port
 
 **把 CVE-2026-43499（futex PI `rt_mutex_waiter` UAF）移植到 AQUOS R3 的研究仓**
 
